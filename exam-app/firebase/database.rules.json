@@ -1,0 +1,149 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".validate": "newData.hasChildren(['email', 'nama', 'role', 'createdAt'])",
+        "email": {
+          ".validate": "newData.isString() && newData.val().matches(/^.*@.*\\..*$/)"
+        },
+        "nama": {
+          ".validate": "newData.isString() && newData.val().length >= 3"
+        },
+        "role": {
+          ".validate": "newData.isString() && (newData.val() === 'admin' || newData.val() === 'pengawas' || newData.val() === 'guru' || newData.val() === 'siswa')"
+        },
+        "passwordHash": {
+          ".write": "$uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "users_public": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "$uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".validate": "newData.hasChildren(['nama', 'role', 'isActive'])"
+      }
+    },
+
+    "exams": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'guru')",
+      ".indexOn": ["guruId", "status", "jadwal", "kelasId"],
+      "$examId": {
+        ".validate": "newData.hasChildren(['judul', 'deskripsi', 'guruId', 'durasi', 'totalSoal', 'passingGrade', 'status', 'createdAt'])",
+        "judul": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 200" },
+        "durasi": { ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 300" },
+        "totalSoal": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200" },
+        "passingGrade": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+        "status": { ".validate": "newData.isString() && (newData.val() === 'draft' || newData.val() === 'scheduled' || newData.val() === 'active' || newData.val() === 'completed' || newData.val() === 'archived')" },
+        "randomOrder": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "shuffleOptions": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "showResult": { ".validate": "newData.isBoolean() || !newData.exists()" }
+      }
+    },
+
+    "questions": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'guru')",
+      ".indexOn": ["guruId", "kategori", "tingkatKesulitan"],
+      "$questionId": {
+        ".validate": "newData.hasChildren(['pertanyaan', 'tipe', 'opsi', 'jawaban', 'guruId', 'kategori', 'tingkatKesulitan'])",
+        "pertanyaan": { ".validate": "newData.isString() && newData.val().length >= 5" },
+        "tipe": { ".validate": "newData.isString() && (newData.val() === 'pg' || newData.val() === 'multi' || newData.val() === 'essay' || newData.val() === 'benar_salah')" },
+        "tingkatKesulitan": { ".validate": "newData.isString() && (newData.val() === 'mudah' || newData.val() === 'sedang' || newData.val() === 'sulit')" },
+        "kategori": { ".validate": "newData.isString() && newData.val().length >= 2" }
+      }
+    },
+
+    "exam_questions": {
+      "$examId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'guru')",
+        "$questionId": {
+          ".validate": "newData.hasChildren(['nomor', 'questionId'])",
+          "nomor": { ".validate": "newData.isNumber() && newData.val() >= 1" }
+        }
+      }
+    },
+
+    "exam_sessions": {
+      "$examId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'pengawas')",
+        "$sessionId": {
+          ".validate": "newData.hasChildren(['examId', 'status', 'startedAt', 'dibuatOleh'])",
+          "status": { ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'running' || newData.val() === 'paused' || newData.val() === 'ended')" }
+        }
+      }
+    },
+
+    "student_exams": {
+      "$uid": {
+        ".read": "$uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'pengawas' || root.child('users').child(auth.uid).child('role').val() === 'guru'",
+        ".write": "$uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        "$examId": {
+          ".validate": "newData.hasChildren(['examId', 'siswaId', 'jawaban', 'status', 'startedAt'])",
+          "jawaban": { ".validate": "newData.isString()" },
+          "status": { ".validate": "newData.isString() && (newData.val() === 'not_started' || newData.val() === 'in_progress' || newData.val() === 'submitted' || newData.val() === 'graded')" },
+          "waktuSelesai": {
+            ".write": "$uid === auth.uid"
+          }
+        }
+      }
+    },
+
+    "results": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": ["examId", "siswaId"],
+      "$resultId": {
+        ".validate": "newData.hasChildren(['examId', 'siswaId', 'nilai', 'totalBenar', 'totalSalah', 'totalSoal', 'status'])",
+        "nilai": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+        "status": { ".validate": "newData.isString() && (newData.val() === 'lulus' || newData.val() === 'tidak_lulus' || newData.val() === 'belum_dinilai')" }
+      }
+    },
+
+    "violations": {
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'pengawas')",
+      ".write": "auth != null",
+      ".indexOn": ["examId", "siswaId", "timestamp"],
+      "$violationId": {
+        ".validate": "newData.hasChildren(['examId', 'siswaId', 'tipe', 'timestamp'])",
+        "tipe": { ".validate": "newData.isString() && (newData.val() === 'tab_switch' || newData.val() === 'screenshot' || newData.val() === 'copy_paste' || newData.val() === 'unauthorized_exit' || newData.val() === 'multiple_device' || newData.val() === 'other')" }
+      }
+    },
+
+    "activity_logs": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": "auth != null",
+      ".indexOn": ["userId", "timestamp", "aksi"],
+      "$logId": {
+        ".validate": "newData.hasChildren(['userId', 'aksi', 'timestamp'])",
+        "aksi": { ".validate": "newData.isString() && newData.val().length >= 3" }
+      }
+    },
+
+    "fcm_tokens": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid",
+        ".validate": "newData.isString() && newData.val().length >= 50"
+      }
+    },
+
+    "settings": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "namaSekolah": { ".validate": "newData.isString() && newData.val().length >= 2" },
+      "maxViolation": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10" },
+      "autoSubmit": { ".validate": "newData.isBoolean()" },
+      "examDurationExtension": { ".validate": "newData.isNumber()" }
+    }
+  }
+}

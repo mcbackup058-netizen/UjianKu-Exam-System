@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">#1d7694</item>
+        <item name="colorPrimaryDark">#155a70</item>
+        <item name="colorAccent">#1d7694</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:navigationBarColor">#1d7694</item>
+        <item name="android:statusBarColor">#1d7694</item>
+    </style>
+
+    <style name="AppTheme.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#1d7694</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/white</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>

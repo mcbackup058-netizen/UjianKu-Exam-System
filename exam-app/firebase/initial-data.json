@@ -1,0 +1,56 @@
+{
+  "users": {
+    "user_admin_001": {
+      "email": "admin@ujianku.id",
+      "nama": "Administrator",
+      "role": "admin",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "lastLogin": "2026-04-15T08:00:00.000Z"
+    },
+    "user_pengawas_001": {
+      "email": "pengawas@ujianku.id",
+      "nama": "Budi Santoso",
+      "role": "pengawas",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "lastLogin": "2026-04-15T08:00:00.000Z"
+    },
+    "user_guru_001": {
+      "email": "guru@ujianku.id",
+      "nama": "Siti Rahmawati",
+      "role": "guru",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "lastLogin": "2026-04-15T08:00:00.000Z"
+    },
+    "user_siswa_001": {
+      "email": "siswa@ujianku.id",
+      "nama": "Ahmad Fauzi",
+      "role": "siswa",
+      "isActive": true,
+      "kelasId": "kelas_10a",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "lastLogin": "2026-04-15T08:00:00.000Z"
+    }
+  },
+  "users_public": {
+    "user_admin_001": { "nama": "Administrator", "role": "admin", "isActive": true },
+    "user_pengawas_001": { "nama": "Budi Santoso", "role": "pengawas", "isActive": true },
+    "user_guru_001": { "nama": "Siti Rahmawati", "role": "guru", "isActive": true },
+    "user_siswa_001": { "nama": "Ahmad Fauzi", "role": "siswa", "isActive": true }
+  },
+  "settings": {
+    "namaSekolah": "SMA Negeri 1 Contoh",
+    "maxViolation": 3,
+    "autoSubmit": true,
+    "examDurationExtension": 0,
+    "tabSwitchWarning": true,
+    "fullscreenMode": true
+  },
+  "kelas": {
+    "kelas_10a": { "nama": "X-A", "waliKelas": "user_guru_001", "totalSiswa": 36 },
+    "kelas_10b": { "nama": "X-B", "waliKelas": "user_guru_001", "totalSiswa": 35 },
+    "kelas_11a": { "nama": "XI-A", "waliKelas": "user_guru_001", "totalSiswa": 34 }
+  }
+}

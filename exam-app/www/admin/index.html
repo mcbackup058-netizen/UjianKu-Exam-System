@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <title>UjianKu - Panel Admin</title>
+    <link rel="stylesheet" href="css/admin.css"/>
+</head>
+<body>
+    <!-- ========== LOGIN PAGE ========== -->
+    <div id="loginPage" class="login-page">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#1d7694"/><path d="M24 12v24M12 24h24" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+                </div>
+                <h1>UjianKu</h1>
+                <p class="login-subtitle">Panel Administrator</p>
+            </div>
+
+            <!-- Step 1: Username & Password -->
+            <div id="loginStep1" class="login-step">
+                <div class="form-group">
+                    <label for="adminUsername">Username</label>
+                    <div class="input-icon">
+                        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"/></svg>
+                        <input type="text" id="adminUsername" placeholder="Masukkan username" autocomplete="off"/>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Password</label>
+                    <div class="input-icon">
+                        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"/></svg>
+                        <input type="password" id="adminPassword" placeholder="Masukkan password"/>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-full" onclick="AdminAuth.loginStep1()">
+                    <span>Masuk</span>
+                </button>
+                <div id="loginError1" class="error-msg hidden"></div>
+            </div>
+
+            <!-- Step 2: 2FA Verification -->
+            <div id="loginStep2" class="login-step hidden">
+                <div class="twofa-header">
+                    <svg viewBox="0 0 48 48" fill="none" width="48" height="48"><circle cx="24" cy="24" r="20" stroke="#a08842" stroke-width="2"/><path d="M24 14v10l7 7" stroke="#a08842" stroke-width="2.5" stroke-linecap="round"/></svg>
+                    <h2>Verifikasi 2 Langkah</h2>
+                    <p>Masukkan kode 6 digit dari aplikasi authenticator Anda</p>
+                </div>
+                <div class="twofa-inputs">
+                    <input type="text" maxlength="1" class="twofa-digit" data-index="0" inputmode="numeric" pattern="[0-9]"/>
+                    <input type="text" maxlength="1" class="twofa-digit" data-index="1" inputmode="numeric" pattern="[0-9]"/>
+                    <input type="text" maxlength="1" class="twofa-digit" data-index="2" inputmode="numeric" pattern="[0-9]"/>
+                    <div class="twofa-separator">-</div>
+                    <input type="text" maxlength="1" class="twofa-digit" data-index="3" inputmode="numeric" pattern="[0-9]"/>
+                    <input type="text" maxlength="1" class="twofa-digit" data-index="4" inputmode="numeric" pattern="[0-9]"/>
+                    <input type="text" maxlength="1" class="twofa-digit" data-index="5" inputmode="numeric" pattern="[0-9]"/>
+                </div>
+                <button class="btn btn-primary btn-full" onclick="AdminAuth.verify2FA()">
+                    <span>Verifikasi</span>
+                </button>
+                <button class="btn btn-ghost btn-full" onclick="AdminAuth.backToStep1()">Kembali</button>
+                <div id="loginError2" class="error-msg hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 2FA SETUP PAGE ========== -->
+    <div id="setup2FAPage" class="login-page hidden">
+        <div class="login-card wider">
+            <div class="login-logo">
+                <h1>Setup 2FA</h1>
+                <p class="login-subtitle">Aktifkan autentikasi dua langkah</p>
+            </div>
+            <div class="twofa-setup">
+                <div class="twofa-setup-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Scan kode QR ini</h3>
+                        <p>Buka Google Authenticator atau aplikasi authenticator lainnya dan scan kode QR di bawah</p>
+                        <canvas id="totpQRCanvas" width="200" height="200"></canvas>
+                        <div class="secret-key-box">
+                            <p>Jika tidak bisa scan, masukkan kunci ini secara manual:</p>
+                            <code id="totpSecretKey"></code>
+                            <button class="btn btn-sm" onclick="AdminAuth.copySecret()">Salin</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="twofa-setup-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Masukkan kode verifikasi</h3>
+                        <p>Masukkan kode 6 digit yang ditampilkan di aplikasi authenticator</p>
+                        <div class="twofa-inputs">
+                            <input type="text" maxlength="1" class="twofa-digit setup-digit" data-index="0" inputmode="numeric"/>
+                            <input type="text" maxlength="1" class="twofa-digit setup-digit" data-index="1" inputmode="numeric"/>
+                            <input type="text" maxlength="1" class="twofa-digit setup-digit" data-index="2" inputmode="numeric"/>
+                            <div class="twofa-separator">-</div>
+                            <input type="text" maxlength="1" class="twofa-digit setup-digit" data-index="3" inputmode="numeric"/>
+                            <input type="text" maxlength="1" class="twofa-digit setup-digit" data-index="4" inputmode="numeric"/>
+                            <input type="text" maxlength="1" class="twofa-digit setup-digit" data-index="5" inputmode="numeric"/>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-full" onclick="AdminAuth.complete2FASetup()">Aktifkan 2FA</button>
+                <div id="setupError" class="error-msg hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MAIN ADMIN PANEL ========== -->
+    <div id="adminPanel" class="admin-panel hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#1d7694"/><path d="M16 8v16M8 16h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+                    <span>UjianKu</span>
+                </div>
+                <span class="sidebar-badge">ADMIN</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="users">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+                    <span>Kelola Pengguna</span>
+                </a>
+                <a href="#" class="nav-item" data-page="qrcards">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 1a2 2 0 00-2 2v4a2 2 0 002 2h4a2 2 0 002-2V3a2 2 0 00-2-2H3zm12 0a2 2 0 00-2 2v4a2 2 0 002 2h4a2 2 0 002-2V3a2 2 0 00-2-2h-4zM3 11a2 2 0 00-2 2v4a2 2 0 002 2h4a2 2 0 002-2v-4a2 2 0 00-2-2H3zm10 0a1 1 0 011 1v6a1 1 0 11-2 0v-6a1 1 0 011-1zm5-1a1 1 0 10-2 0v3a1 1 0 102 0v-3z"/></svg>
+                    <span>Cetak Kartu QR</span>
+                </a>
+                <a href="#" class="nav-item" data-page="security">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    <span>Log Keamanan</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+                    <span>Pengaturan</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-info">
+                    <div class="admin-avatar">A</div>
+                    <div>
+                        <div class="admin-name" id="adminName">Administrator</div>
+                        <div class="admin-role">Super Admin</div>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="AdminAuth.logout()">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 11-2 0V4H4v12h10v-2a1 1 0 112 0v3a1 1 0 01-1 1H4a1 1 0 01-1-1V3z" clip-rule="evenodd"/><path d="M15.707 8.293a1 1 0 010 1.414L13.414 12l2.293 2.293a1 1 0 01-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0z"/></svg>
+                    Keluar
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+                </button>
+                <div class="breadcrumb" id="breadcrumb">Dashboard</div>
+                <div class="top-actions">
+                    <button class="btn-icon" onclick="AdminApp.refreshData()" title="Refresh">
+                        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+                    </button>
+                    <div class="admin-badge-top">
+                        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a5 5 0 00-5 5v2a2 2 0 00-2 2v5a2 2 0 002 2h10a2 2 0 002-2v-5a2 2 0 00-2-2H7V7a3 3 0 015.905-.75 1 1 0 001.937-.5A5.002 5.002 0 0010 2z"/></svg>
+                        <span id="badge2FA">2FA</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Container -->
+            <div class="page-container" id="pageContainer">
+                <!-- Dashboard page loaded dynamically -->
+            </div>
+        </main>
+    </div>
+
+    <!-- ========== QR CARD PRINT MODAL ========== -->
+    <div id="qrCardModal" class="modal hidden">
+        <div class="modal-overlay" onclick="AdminQR.closeModal()"></div>
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 id="modalTitle">Kartu QR Pengguna</h3>
+                <button class="btn-icon" onclick="AdminQR.closeModal()">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="qrCardContent">
+                <!-- QR card rendered here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="AdminQR.closeModal()">Tutup</button>
+                <button class="btn btn-primary" onclick="AdminQR.printCard()">Cetak Kartu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TOAST ========== -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- ========== CONFIRM DIALOG ========== -->
+    <div id="confirmDialog" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3 id="confirmTitle">Konfirmasi</h3>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeConfirm()">Batal</button>
+                <button class="btn btn-danger" id="confirmBtn" onclick="executeConfirm()">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/libs/totp.js"></script>
+    <script src="../js/libs/qrcode.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="js/admin-app.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script src="js/admin-users.js"></script>
+    <script src="js/admin-qr.js"></script>
+    <script src="js/admin-dashboard.js"></script>
+    <script src="js/admin-security.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => AdminApp.init());
+    </script>
+</body>
+</html>
